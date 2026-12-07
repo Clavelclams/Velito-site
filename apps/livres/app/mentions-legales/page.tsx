@@ -14,15 +14,24 @@ export default function MentionsLegales() {
 
       <section>
         <h2 className="mb-2 text-xl font-bold">Éditeur</h2>
+        {/* [07/12/2026] Éditeur : VENA (décision de Clavel), et non plus VEA.
+            Mêmes informations légales que velito.fr/mentions-legales (LCEN art. 6 III,
+            R.123-237 code de commerce) : siège statutaire à Paris, pas une adresse privée. */}
         <p>
-          Velito Esport Amiens (VEA), association loi 1901, RNA W802018363.
-          {/* TODO Clavel : adresse du siège de VEA à compléter (obligatoire, loi LCEN). */}
+          <b>VELITO EXPERTISE NUMERIQUE AMIENS</b> (VENA), SASU au capital social de 500 €
+          <br />
+          Siège social : 60 rue François Ier, 75008 Paris, France. Activité exercée à Amiens.
+          <br />
+          SIREN : 935 334 672, RCS Paris 935 334 672
           <br />
           Directeur de la publication : Clavel NDEMA MOUSSA, président.
           <br />
           Contact : <a href="mailto:contact@velito.fr" className="text-livre-vert underline">contact@velito.fr</a>
         </p>
-        <p className="mt-2">Conception et développement bénévoles : VENA (Velito Expertise Numérique Amiens).</p>
+        <p className="mt-2">
+          Site conçu et maintenu bénévolement par VENA, avec Velito Esport Amiens
+          (association loi 1901, RNA W802018363), dont les bénévoles gèrent les boîtes.
+        </p>
       </section>
 
       <section>
