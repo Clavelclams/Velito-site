@@ -138,7 +138,7 @@ Chaque lot : une fonctionnalité, ses tests, une fiche dans le site de cours.
 | V2 | Scan ISBN au dépôt, « déposé il y a X », parcours d'un livre, filtres | Pour déposer |
 | V3 | Pseudo, XP, badges, anti-triche, souhaits et alertes, référents, inventaire | Oui |
 | V4 | Carnet, tier lists, résumés, images de partage, événements | Oui |
-| Hub | Journal d'XP commun et niveau Velito (Arena, VEA, Interactive, Livres ; Venaball en dernier) | Oui |
+| Hub | Journal d'XP commun et niveau Velito (Arena, VEA, Interactive, Livres ; Venaball en dernier). **À concevoir avec la V3**, voir `apps/hub/GAMIFICATION_VELITO.md` | Oui |
 
 ## 9. Décisions ouvertes
 
