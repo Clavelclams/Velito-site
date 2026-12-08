@@ -37,8 +37,11 @@ export default function MentionsLegales() {
       <section>
         <h2 className="mb-2 text-xl font-bold">Hébergement</h2>
         <p>
+          {/* [08/12/2026] Photos des boîtes ajoutées (lot V1.1) : même projet
+              Supabase, région vérifiée dans ses réglages (eu-west-1, Irlande). */}
           Site hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789,
-          États-Unis. Base de données : Supabase, région Europe.
+          États-Unis. Base de données et photos des boîtes : Supabase, serveurs
+          situés en Irlande (Union européenne).
         </p>
       </section>
 
