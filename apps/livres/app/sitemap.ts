@@ -4,6 +4,10 @@ import { lireBoites } from "@/lib/livres/donnees";
 
 const SITE = "https://livres.velito.fr";
 
+// [08/12/2026] Lit la base via le client de session (cookies) : rendu à la
+// demande, sinon le build tente de le figer et affiche une erreur dans les logs.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const boites = (await lireBoites()) ?? [];
   return [

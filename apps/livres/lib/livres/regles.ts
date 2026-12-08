@@ -53,6 +53,9 @@ export function etatApresSignalement(actuel: EtatBoite, type: TypeSignalement): 
 export const MESSAGE_MAX = 300;
 export function nettoyerMessage(saisie: string | null | undefined): string | null {
   const t = (saisie ?? "")
+    // [08/12/2026] Caractères de contrôle VOULUS dans l'expression : c'est
+    // justement ce qu'on retire (sauf tabulation et retours à la ligne).
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .trim()
     .slice(0, MESSAGE_MAX);
