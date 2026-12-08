@@ -25,9 +25,17 @@ const COULEUR_ETAT: Record<EtatBoite, string> = {
   abimee: "#A3262A",
   inconnu: "#5E5243",
 };
-const CENTRE_AMIENS: [number, number] = [49.894, 2.2957];
-
-export default function CarteEtListe({ boites }: { boites: BoitePublique[] }) {
+// [08/12/2026] Vue de départ fournie par la ville (table livres.villes),
+// plus Amiens écrit en dur : fondation du multi-villes.
+export default function CarteEtListe({
+  boites,
+  centre,
+  zoom,
+}: {
+  boites: BoitePublique[];
+  centre: [number, number];
+  zoom: number;
+}) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<L.Map | null>(null);
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
@@ -42,7 +50,7 @@ export default function CarteEtListe({ boites }: { boites: BoitePublique[] }) {
       const Lf = await import("leaflet");
       await import("leaflet/dist/leaflet.css");
       if (annule || !conteneur.current) return;
-      const m = Lf.map(conteneur.current, { center: CENTRE_AMIENS, zoom: 13, scrollWheelZoom: false });
+      const m = Lf.map(conteneur.current, { center: centre, zoom, scrollWheelZoom: false });
       Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>',
@@ -70,6 +78,8 @@ export default function CarteEtListe({ boites }: { boites: BoitePublique[] }) {
       carte.current?.remove();
       carte.current = null;
     };
+    // Carte créée pour une liste de boîtes ; centre et zoom ne changent pas.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boites]);
 
   // Recentre sur moi quand la position arrive.

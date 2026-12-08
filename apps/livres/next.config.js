@@ -18,6 +18,14 @@ const enTetesSecurite = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // [08/12/2026] Envoi des photos de boîtes (lot V1.1). Par défaut une action
+  // serveur refuse plus de 1 Mo. On monte à 4,4 Mo : la photo fait 4 Mo au
+  // plus (TAILLE_MAX_OCTETS dans lib/livres/photo.ts) + les champs du
+  // formulaire, et Vercel refuse de toute façon au-delà de 4,5 Mo. En
+  // pratique le navigateur réduit la photo avant l'envoi (EnvoiPhoto).
+  experimental: {
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   async headers() {
     return [{ source: "/(.*)", headers: enTetesSecurite }];
   },

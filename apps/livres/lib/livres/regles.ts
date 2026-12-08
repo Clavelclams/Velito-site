@@ -97,9 +97,25 @@ export function depuis(iso: string | null, maintenant: Date): string {
   return mois < 12 ? `il y a ${mois} mois` : "il y a plus d'un an";
 }
 
-/** Coordonnées dans la zone d'Amiens et alentours (garde-fou de saisie admin). */
-export function coordonneesPlausibles(lat: number, lng: number): boolean {
-  return Number.isFinite(lat) && Number.isFinite(lng) && lat > 49.7 && lat < 50.1 && lng > 2.0 && lng < 2.6;
+/** Zone géographique autorisée d'une ville (table livres.villes). */
+export interface ZoneVille {
+  lat_min: number;
+  lat_max: number;
+  lng_min: number;
+  lng_max: number;
+}
+
+/**
+ * [08/12/2026] Coordonnées dans la zone de LA ville de la boîte (garde-fou de
+ * saisie admin). Remplace l'ancien « Amiens en dur » : même règle que le
+ * trigger livres.verifier_zone_boite, vérifiée ici pour donner un message
+ * clair avant d'écrire.
+ */
+export function dansZone(lat: number, lng: number, z: ZoneVille): boolean {
+  return (
+    Number.isFinite(lat) && Number.isFinite(lng) &&
+    lat >= z.lat_min && lat <= z.lat_max && lng >= z.lng_min && lng <= z.lng_max
+  );
 }
 
 /**

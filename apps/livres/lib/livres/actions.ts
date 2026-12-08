@@ -12,12 +12,16 @@
  * Toutes écrivent avec service_role APRÈS ces contrôles : la base n'accorde
  * aucune écriture au navigateur (voir sql/001_livres_schema.sql).
  */
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getServiceClient } from "../supabase/service";
 import { requireAdmin } from "./auth";
+import { BUCKET_PHOTOS, cheminPhoto, TAILLE_MAX_OCTETS } from "./photo";
+import { reencoderPhoto } from "./photo-serveur";
+import { COLONNES_VILLE, VILLE_PAR_DEFAUT, type Ville } from "./types";
 import {
-  coordonneesPlausibles,
+  dansZone,
   estEtat,
   estTypeSignalement,
   etatApresSignalement,
@@ -106,31 +110,44 @@ export async function signalerAction(formData: FormData) {
 // 2. Bénévoles
 // ---------------------------------------------------------------------------
 
-function lireBoiteFormulaire(formData: FormData) {
+/**
+ * [08/12/2026] Ville de la boîte : celle du formulaire, sinon la ville par
+ * défaut. Lue avec service_role (une ville désactivée reste modifiable par
+ * les bénévoles).
+ */
+async function lireVilleFormulaire(formData: FormData): Promise<Ville> {
+  const slug = String(formData.get("ville") ?? VILLE_PAR_DEFAUT);
+  const { data } = await getServiceClient()
+    .schema("livres").from("villes").select(COLONNES_VILLE).eq("slug", slug).maybeSingle();
+  if (!data) throw new Error("Ville inconnue.");
+  return data as unknown as Ville;
+}
+
+function lireBoiteFormulaire(formData: FormData, ville: Ville) {
   const nom = String(formData.get("nom") ?? "").trim();
   if (nom.length < 2 || nom.length > 80) throw new Error("Nom : 2 à 80 caractères.");
   const lat = Number(String(formData.get("lat") ?? "").replace(",", "."));
   const lng = Number(String(formData.get("lng") ?? "").replace(",", "."));
-  if (!coordonneesPlausibles(lat, lng)) {
-    throw new Error("Coordonnées hors d'Amiens. Copie-les depuis OpenStreetMap ou Google Maps (latitude 49.8 à 50.0, longitude 2.2 à 2.4).");
+  // [08/12/2026] Zone de LA ville (plus Amiens en dur). Le trigger en base
+  // refait le contrôle : ici, c'est pour un message clair.
+  if (!dansZone(lat, lng, ville)) {
+    throw new Error(`Position hors de ${ville.nom}. Place la boîte en cliquant sur la carte, ou avec « Je suis devant la boîte ».`);
   }
   const texte = (cle: string, max: number) => {
     const v = String(formData.get(cle) ?? "").trim().slice(0, max);
     return v.length > 0 ? v : null;
   };
-  const photo = texte("photo_url", 500);
-  if (photo && !photo.startsWith("https://")) throw new Error("La photo doit être une adresse https://.");
   const origine = String(formData.get("origine") ?? "existante");
   if (!["existante", "velito", "ville", "budget_participatif"].includes(origine)) throw new Error("Origine inconnue.");
   return {
     nom,
     lat,
     lng,
+    ville_id: ville.id,
     adresse: texte("adresse", 200),
     quartier: texte("quartier", 80),
     description: texte("description", 1000),
     referent: texte("referent", 40),
-    photo_url: photo,
     origine,
   };
 }
@@ -139,7 +156,7 @@ export async function ajouterBoiteAction(formData: FormData) {
   let slug = "";
   try {
     await requireAdmin();
-    const champs = lireBoiteFormulaire(formData);
+    const champs = lireBoiteFormulaire(formData, await lireVilleFormulaire(formData));
     slug = slugifier(champs.nom);
     if (!slug) throw new Error("Nom invalide.");
     const { error } = await getServiceClient()
@@ -163,7 +180,7 @@ export async function modifierBoiteAction(formData: FormData) {
   const page = `/admin/boite/${id}`;
   try {
     await requireAdmin();
-    const champs = lireBoiteFormulaire(formData);
+    const champs = lireBoiteFormulaire(formData, await lireVilleFormulaire(formData));
     const etat = formData.get("etat");
     if (!estEtat(etat)) throw new Error("État inconnu.");
     const active = formData.get("active") === "on";
@@ -182,6 +199,7 @@ export async function modifierBoiteAction(formData: FormData) {
       })
       .eq("id", id);
     if (error) {
+      if (error.code === "23514") throw new Error("Position hors de la zone de la ville.");
       console.error("[livres] modification", error.code, error.message);
       throw new Error("Modification impossible.");
     }
@@ -211,4 +229,95 @@ export async function traiterSignalementAction(formData: FormData) {
   } catch (e) {
     versPage(page, e);
   }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Photo d'une boîte (lot V1.1, 08/12/2026)
+// ---------------------------------------------------------------------------
+//
+// Ordre des contrôles, du moins cher au plus cher :
+//  1. droits (requireAdmin) ;
+//  2. la boîte existe (l'id vient d'un champ caché : falsifiable) ;
+//  3. taille et vraie signature du fichier (photo.ts) ;
+//  4. réencodage par le serveur (photo-serveur.ts) : on n'enregistre jamais
+//     le fichier reçu, seulement l'image neuve.
+// Puis : envoi dans le bucket sous un nom aléatoire, mise à jour de la boîte,
+// suppression de l'ancienne photo. Si la mise à jour échoue, on supprime le
+// fichier qu'on vient d'envoyer : pas de fichier orphelin.
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export async function envoyerPhotoAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const page = `/admin/boite/${UUID.test(id) ? id : ""}`;
+  try {
+    await requireAdmin();
+    if (!UUID.test(id)) throw new Error("Boîte introuvable.");
+    const db = getServiceClient();
+    const { data: boite } = await db
+      .schema("livres").from("boites").select("id, slug, photo_chemin").eq("id", id).maybeSingle();
+    if (!boite) throw new Error("Boîte introuvable.");
+
+    const fichier = formData.get("photo");
+    if (!(fichier instanceof File) || fichier.size === 0) throw new Error("Choisis une photo.");
+    if (fichier.size > TAILLE_MAX_OCTETS) throw new Error("Photo trop lourde (4 Mo maximum).");
+    const image = await reencoderPhoto(new Uint8Array(await fichier.arrayBuffer()));
+
+    const chemin = cheminPhoto(id, randomUUID());
+    const stockage = db.storage.from(BUCKET_PHOTOS);
+    const { error: errEnvoi } = await stockage.upload(chemin, image, {
+      contentType: "image/webp",
+      cacheControl: "31536000", // nom unique à chaque envoi : peut rester en cache un an
+      upsert: false,
+    });
+    if (errEnvoi) {
+      console.error("[livres] envoi photo", errEnvoi.message);
+      throw new Error("La photo n'a pas pu être enregistrée. Réessaie.");
+    }
+
+    const { error: errMaj } = await db
+      .schema("livres").from("boites")
+      .update({ photo_chemin: chemin, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (errMaj) {
+      await stockage.remove([chemin]);
+      console.error("[livres] photo_chemin", errMaj.code, errMaj.message);
+      throw new Error("La photo n'a pas pu être enregistrée. Réessaie.");
+    }
+    if (boite.photo_chemin) await stockage.remove([boite.photo_chemin as string]);
+
+    revalidatePath("/");
+    revalidatePath(`/boite/${boite.slug}`);
+    revalidatePath(page);
+  } catch (e) {
+    versPage(page, e);
+  }
+  redirect(`${page}?photo=1`);
+}
+
+export async function retirerPhotoAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const page = `/admin/boite/${UUID.test(id) ? id : ""}`;
+  try {
+    await requireAdmin();
+    if (!UUID.test(id)) throw new Error("Boîte introuvable.");
+    const db = getServiceClient();
+    const { data: boite } = await db
+      .schema("livres").from("boites").select("slug, photo_chemin").eq("id", id).maybeSingle();
+    if (!boite) throw new Error("Boîte introuvable.");
+    if (boite.photo_chemin) {
+      const { error } = await db
+        .schema("livres").from("boites")
+        .update({ photo_chemin: null, updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw new Error("Impossible de retirer la photo.");
+      await db.storage.from(BUCKET_PHOTOS).remove([boite.photo_chemin as string]);
+    }
+    revalidatePath("/");
+    revalidatePath(`/boite/${boite.slug}`);
+    revalidatePath(page);
+  } catch (e) {
+    versPage(page, e);
+  }
+  redirect(`${page}?photo=0`);
 }

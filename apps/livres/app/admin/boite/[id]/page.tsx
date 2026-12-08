@@ -9,10 +9,12 @@
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getServiceClient } from "@/lib/supabase/service";
-import { modifierBoiteAction, traiterSignalementAction } from "@/lib/livres/actions";
+import { envoyerPhotoAction, modifierBoiteAction, retirerPhotoAction, traiterSignalementAction } from "@/lib/livres/actions";
+import { adressePhoto } from "@/lib/livres/donnees";
 import { depuis, ETATS, LIBELLE_ETAT, LIBELLE_SIGNALEMENT } from "@/lib/livres/regles";
-import type { Boite, Signalement } from "@/lib/livres/types";
+import { COLONNES_VILLE, type Boite, type Signalement, type Ville } from "@/lib/livres/types";
 import ChampsBoite from "@/components/ChampsBoite";
+import EnvoiPhoto from "@/components/EnvoiPhoto";
 
 const SITE = "https://livres.velito.fr";
 
@@ -21,10 +23,10 @@ export default async function AdminBoite({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string; enregistre?: string }>;
+  searchParams: Promise<{ erreur?: string; enregistre?: string; photo?: string }>;
 }) {
   const { id } = await params;
-  const { erreur, enregistre } = await searchParams;
+  const { erreur, enregistre, photo } = await searchParams;
   const db = getServiceClient();
   const [{ data: bData }, { data: sData }] = await Promise.all([
     db.schema("livres").from("boites").select("*").eq("id", id).maybeSingle(),
@@ -33,6 +35,10 @@ export default async function AdminBoite({
   const b = bData as Boite | null;
   if (!b) notFound();
   const signalements = (sData ?? []) as Signalement[];
+  const { data: vData } = await db.schema("livres").from("villes").select(COLONNES_VILLE).eq("id", b.ville_id).maybeSingle();
+  const ville = vData as unknown as Ville | null;
+  if (!ville) notFound();
+  const urlPhotoBoite = adressePhoto(b.photo_chemin);
   const lien = `${SITE}/boite/${b.slug}`;
   const qr = await QRCode.toDataURL(lien, { width: 480, margin: 2, errorCorrectionLevel: "M" });
   const maintenant = new Date();
@@ -41,6 +47,8 @@ export default async function AdminBoite({
     <div className="space-y-8">
       {erreur && <p role="alert" className="rounded-lg bg-livre-abimee-pale p-3 font-semibold text-livre-abimee">{erreur}</p>}
       {enregistre && <p role="status" className="rounded-lg bg-livre-vert-pale p-3 font-semibold text-livre-vert">Enregistré.</p>}
+      {photo === "1" && <p role="status" className="rounded-lg bg-livre-vert-pale p-3 font-semibold text-livre-vert">Photo enregistrée.</p>}
+      {photo === "0" && <p role="status" className="rounded-lg bg-livre-vert-pale p-3 font-semibold text-livre-vert">Photo retirée.</p>}
 
       <h1 className="text-2xl font-bold">{b.nom}</h1>
 
@@ -72,11 +80,32 @@ export default async function AdminBoite({
         )}
       </section>
 
+      {/* [08/12/2026] Lot V1.1 : photo envoyée depuis le téléphone, réencodée par le serveur. */}
+      <section className="rounded-xl border border-livre-trait bg-livre-carte p-4">
+        <h2 className="mb-3 text-xl font-bold">Photo</h2>
+        {urlPhotoBoite ? (
+          <div className="mb-4 space-y-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- image déjà réencodée et dimensionnée par le serveur */}
+            <img src={urlPhotoBoite} alt={`La boîte à livres ${b.nom}`} className="max-h-72 rounded-lg border border-livre-trait" />
+            <form action={retirerPhotoAction}>
+              <input type="hidden" name="id" value={b.id} />
+              <button className="text-sm font-semibold text-livre-abimee underline">Retirer la photo</button>
+            </form>
+          </div>
+        ) : (
+          <p className="mb-3 text-livre-doux">Pas encore de photo.</p>
+        )}
+        <form action={envoyerPhotoAction}>
+          <input type="hidden" name="id" value={b.id} />
+          <EnvoiPhoto />
+        </form>
+      </section>
+
       <section className="rounded-xl border border-livre-trait bg-livre-carte p-4">
         <h2 className="mb-3 text-xl font-bold">Modifier</h2>
         <form action={modifierBoiteAction} className="space-y-4">
           <input type="hidden" name="id" value={b.id} />
-          <ChampsBoite b={b} />
+          <ChampsBoite b={b} ville={ville} />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1">
               <span className="text-sm font-semibold">État</span>

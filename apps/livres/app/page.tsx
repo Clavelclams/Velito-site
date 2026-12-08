@@ -5,12 +5,14 @@
  */
 import Link from "next/link";
 import CarteEtListe from "@/components/CarteEtListe";
-import { lireBoites } from "@/lib/livres/donnees";
+import { lireBoites, lireVille } from "@/lib/livres/donnees";
 
 export const dynamic = "force-dynamic";
 
 export default async function Accueil() {
-  const boites = await lireBoites();
+  const [boites, ville] = await Promise.all([lireBoites(), lireVille()]);
+  // [08/12/2026] Vue de départ de la ville ; Amiens si la ville est illisible.
+  const centre: [number, number] = ville ? [ville.centre_lat, ville.centre_lng] : [49.894, 2.2957];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
@@ -32,7 +34,7 @@ export default async function Accueil() {
             <Link href="/a-propos#contact" className="text-livre-vert underline">Dis-le-nous</Link>.
           </p>
         ) : (
-          <CarteEtListe boites={boites} />
+          <CarteEtListe boites={boites} centre={centre} zoom={ville?.zoom ?? 13} />
         )}
       </div>
     </div>

@@ -10,7 +10,8 @@ export interface BoitePublique {
   description: string | null;
   lat: number;
   lng: number;
-  photo_url: string | null;
+  /** [08/12/2026] Chemin dans le bucket livres-photos (voir photo.ts), plus une adresse libre. */
+  photo_chemin: string | null;
   etat: EtatBoite;
   etat_maj_le: string | null;
   depots_total: number;
@@ -18,6 +19,7 @@ export interface BoitePublique {
 }
 
 export interface Boite extends BoitePublique {
+  ville_id: string;
   origine: "existante" | "velito" | "ville" | "budget_participatif";
   active: boolean;
   created_at: string;
@@ -34,4 +36,22 @@ export interface Signalement {
 
 /** Colonnes lues par les pages publiques : jamais plus que nécessaire. */
 export const COLONNES_PUBLIQUES =
-  "id, slug, nom, adresse, quartier, description, lat, lng, photo_url, etat, etat_maj_le, depots_total, referent";
+  "id, slug, nom, adresse, quartier, description, lat, lng, photo_chemin, etat, etat_maj_le, depots_total, referent";
+
+/** [08/12/2026] Ville : zone autorisée et vue de départ de la carte. */
+export interface Ville {
+  id: string;
+  slug: string;
+  nom: string;
+  lat_min: number;
+  lat_max: number;
+  lng_min: number;
+  lng_max: number;
+  centre_lat: number;
+  centre_lng: number;
+  zoom: number;
+}
+export const COLONNES_VILLE = "id, slug, nom, lat_min, lat_max, lng_min, lng_max, centre_lat, centre_lng, zoom";
+
+/** Ville par défaut tant qu'une seule ville est ouverte (CADRAGE.md §5). */
+export const VILLE_PAR_DEFAUT = "amiens";

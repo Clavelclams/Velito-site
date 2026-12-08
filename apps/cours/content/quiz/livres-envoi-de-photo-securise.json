@@ -1,0 +1,49 @@
+{
+  "fiche": "livres-envoi-de-photo-securise",
+  "questions": [
+    {
+      "question": "Pourquoi vérifier les premiers octets du fichier plutôt que son extension ou son type annoncé ?",
+      "choix": [
+        "Parce que l'extension est souvent en majuscules",
+        "Parce que le type annoncé est plus lent à lire",
+        "Parce que le nom et le type viennent du navigateur, donc de n'importe qui ; la signature dit ce qu'est vraiment le fichier",
+        "Parce que Supabase l'exige"
+      ],
+      "bonne": 2,
+      "explication": "Un script renommé boite.jpg garde sa vraie nature. Les octets FF D8 FF d'un JPEG ne s'inventent pas en renommant un fichier."
+    },
+    {
+      "question": "Que supprime le réencodage par le serveur ?",
+      "choix": [
+        "Tout ce qui n'est pas un pixel : métadonnées EXIF (dont le GPS du téléphone), commentaires, données cachées",
+        "Seulement la couleur",
+        "Rien, il compresse juste l'image",
+        "Les pixels transparents"
+      ],
+      "bonne": 0,
+      "explication": "On fabrique une image neuve à partir des pixels. Au passage, la position GPS du bénévole et le modèle de son téléphone disparaissent."
+    },
+    {
+      "question": "Un PNG de 250 Ko annonce 9000 × 9000 pixels. Quel est le risque ?",
+      "choix": [
+        "Aucun, il ne pèse que 250 Ko",
+        "Il sera flou",
+        "Il prendra trop de place dans le bucket",
+        "Une bombe de décompression : 81 millions de pixels à charger en mémoire, qui peuvent saturer le serveur"
+      ],
+      "bonne": 3,
+      "explication": "La taille du fichier ne dit rien de la taille de l'image décompressée. limitInputPixels refuse l'image avant de la décoder entièrement."
+    },
+    {
+      "question": "Le navigateur réduit la photo avant l'envoi. Est-ce une mesure de sécurité ?",
+      "choix": [
+        "Oui, c'est la protection principale",
+        "Non : tout ce qui se passe dans le navigateur peut être contourné ; c'est pour le poids (limite Vercel de 4,5 Mo, 4G), la sécurité est au serveur",
+        "Oui, car le JavaScript est minifié",
+        "Non, et elle est inutile"
+      ],
+      "bonne": 1,
+      "explication": "Un attaquant peut envoyer sa requête sans passer par la page. La réduction côté navigateur sert le confort ; les contrôles qui comptent sont refaits au serveur."
+    }
+  ]
+}

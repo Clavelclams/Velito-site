@@ -9,7 +9,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { lireBoite } from "@/lib/livres/donnees";
+import { adressePhoto, lireBoite } from "@/lib/livres/donnees";
 import { signalerAction } from "@/lib/livres/actions";
 import { depuis, LIBELLE_ETAT, LIBELLE_SIGNALEMENT, MESSAGE_MAX, type TypeSignalement } from "@/lib/livres/regles";
 
@@ -41,6 +41,7 @@ export default async function FicheBoite({
   const { merci, erreur } = await searchParams;
   const b = await lireBoite(slug);
   if (!b) notFound();
+  const photo = adressePhoto(b.photo_chemin);
 
   const itineraire = `https://www.openstreetmap.org/directions?to=${b.lat}%2C${b.lng}#map=17/${b.lat}/${b.lng}`;
   const bouton =
@@ -66,9 +67,9 @@ export default async function FicheBoite({
         <span className="font-normal"> · mis à jour {depuis(b.etat_maj_le, new Date())}</span>
       </p>
 
-      {b.photo_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- photo hébergée ailleurs, pas d'optimiseur nécessaire
-        <img src={b.photo_url} alt={`La boîte à livres ${b.nom}`} className="mt-4 w-full rounded-xl border border-livre-trait" loading="lazy" />
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- [08/12/2026] photo déjà réencodée en WebP 1600 px par le serveur
+        <img src={photo} alt={`La boîte à livres ${b.nom}`} className="mt-4 w-full rounded-xl border border-livre-trait" loading="lazy" />
       )}
       {b.description && <p className="mt-4 whitespace-pre-line">{b.description}</p>}
 

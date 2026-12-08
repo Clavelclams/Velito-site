@@ -8,14 +8,18 @@ import { getServiceClient } from "@/lib/supabase/service";
 import { ajouterBoiteAction } from "@/lib/livres/actions";
 import { LIBELLE_ETAT, type EtatBoite } from "@/lib/livres/regles";
 import ChampsBoite from "@/components/ChampsBoite";
+import { COLONNES_VILLE, VILLE_PAR_DEFAUT, type Ville } from "@/lib/livres/types";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ erreur?: string; ajoute?: string }> }) {
   const { erreur, ajoute } = await searchParams;
   const db = getServiceClient();
-  const [{ data: boitesData }, { data: sigData }] = await Promise.all([
+  const [{ data: boitesData }, { data: sigData }, { data: villeData }] = await Promise.all([
     db.schema("livres").from("boites").select("id, slug, nom, quartier, etat, active").order("nom"),
     db.schema("livres").from("signalements").select("boite_id").is("traite_le", null),
+    // [08/12/2026] Ville par défaut : zone autorisée et vue de départ de la carte.
+    db.schema("livres").from("villes").select(COLONNES_VILLE).eq("slug", VILLE_PAR_DEFAUT).maybeSingle(),
   ]);
+  const ville = villeData as unknown as Ville | null;
   const boites = (boitesData ?? []) as { id: string; slug: string; nom: string; quartier: string | null; etat: EtatBoite; active: boolean }[];
   const enAttente = new Map<string, number>();
   for (const s of (sigData ?? []) as { boite_id: string }[]) enAttente.set(s.boite_id, (enAttente.get(s.boite_id) ?? 0) + 1);
@@ -52,10 +56,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       <section className="rounded-xl border border-livre-trait bg-livre-carte p-4">
         <h2 className="mb-3 text-xl font-bold">Ajouter une boîte</h2>
-        <form action={ajouterBoiteAction} className="space-y-4">
-          <ChampsBoite />
-          <button className="rounded-lg bg-livre-vert px-5 py-3 font-semibold text-white hover:bg-livre-vert-fonce">Ajouter</button>
-        </form>
+        {ville ? (
+          <form action={ajouterBoiteAction} className="space-y-4">
+            <ChampsBoite ville={ville} />
+            <p className="text-sm text-livre-doux">La photo s&apos;ajoute ensuite, depuis la fiche de la boîte.</p>
+            <button className="rounded-lg bg-livre-vert px-5 py-3 font-semibold text-white hover:bg-livre-vert-fonce">Ajouter</button>
+          </form>
+        ) : (
+          <p role="alert" className="text-livre-abimee">Ville introuvable : la migration 002 n&apos;est pas appliquée.</p>
+        )}
       </section>
     </div>
   );

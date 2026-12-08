@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "check-types": "next typegen && tsc --noEmit",
-    "test": "node --experimental-strip-types lib/livres/regles.test.ts"
+    "test": "node --experimental-strip-types lib/livres/regles.test.ts && node --experimental-strip-types lib/livres/photo.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
@@ -21,6 +21,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.19"
   },
   "devDependencies": {

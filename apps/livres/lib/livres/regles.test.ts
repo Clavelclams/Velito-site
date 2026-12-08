@@ -3,7 +3,7 @@
  * Lancer depuis apps/livres :  node --experimental-strip-types lib/livres/regles.test.ts
  */
 import {
-  coordonneesPlausibles,
+  dansZone,
   depuis,
   distanceMetres,
   estTypeSignalement,
@@ -58,8 +58,15 @@ ok("il y a 3 mois", depuis("2026-08-10T08:00:00Z", maintenant) === "il y a 3 moi
 ok("jamais", depuis(null, maintenant) === "jamais");
 
 // Garde-fous
-ok("Amiens plausible", coordonneesPlausibles(49.89, 2.30));
-ok("Paris refusé", !coordonneesPlausibles(48.85, 2.35));
+// [08/12/2026] Zone par ville (remplace « Amiens en dur »).
+const AMIENS = { lat_min: 49.7, lat_max: 50.1, lng_min: 2.0, lng_max: 2.6 };
+const LILLE = { lat_min: 50.55, lat_max: 50.72, lng_min: 2.95, lng_max: 3.2 };
+ok("Amiens dans la zone d'Amiens", dansZone(49.89, 2.30, AMIENS));
+ok("Paris hors de la zone d'Amiens", !dansZone(48.85, 2.35, AMIENS));
+ok("Lille dans la zone de Lille", dansZone(50.637, 3.063, LILLE));
+ok("Amiens hors de la zone de Lille", !dansZone(49.89, 2.30, LILLE));
+ok("bord de zone accepté", dansZone(49.7, 2.0, AMIENS));
+ok("coordonnée non numérique refusée", !dansZone(Number.NaN, 2.3, AMIENS));
 ok("limite par heure", signalementAccepte(SIGNALEMENTS_MAX_PAR_HEURE - 1) && !signalementAccepte(SIGNALEMENTS_MAX_PAR_HEURE));
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);

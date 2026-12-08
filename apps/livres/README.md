@@ -45,6 +45,21 @@ le projet Ma Ville, qui lira ces données sans les posséder.
 - Pas de police externe, pas de cookie de mesure, pas de traceur. La
   géolocalisation est autorisée pour ce site seul (`next.config.js`).
 
+## Lot V1.1 (08/12/2026)
+
+- **Photos** : envoi depuis le téléphone du bénévole (fiche de la boîte dans
+  `/admin`). Signature du fichier vérifiée, 4 Mo maximum, réencodage serveur
+  en WebP 1600 px (`sharp`), métadonnées (GPS) supprimées, bombes de
+  décompression refusées. Bucket `livres-photos` : lecture publique, écriture
+  par le serveur seulement. Voir `lib/livres/photo.ts` et `photo-serveur.ts`.
+- **Emplacement** : clic sur la carte ou « Je suis devant la boîte », au lieu
+  de taper latitude et longitude.
+- **Villes** : table `livres.villes` (zone autorisée, vue de départ). Amiens
+  par défaut ; le contrôle « dans Amiens » écrit en dur devient « dans la zone
+  de sa ville » (trigger en base). Fondation du multi-villes (CADRAGE.md §5).
+- Migration `sql/002_livres_villes_photos.sql`, testée par
+  `node sql/test_villes_photos.mjs` (19 contrôles).
+
 ## Mise en route (une fois)
 
 1. Supabase : exécuter `sql/001_livres_schema.sql`, puis ajouter `livres`
@@ -61,8 +76,9 @@ le projet Ma Ville, qui lira ces données sans les posséder.
 ```bash
 npm install                                    # à la racine du monorepo
 npm run dev --workspace apps/livres            # http://localhost:3008
-node --experimental-strip-types apps/livres/lib/livres/regles.test.ts   # 23 tests
+npm test --workspace apps/livres               # règles (27) + photos (15)
 node apps/livres/sql/test_livres.mjs           # 14 contrôles sur un vrai Postgres
+node apps/livres/sql/test_villes_photos.mjs    # 19 contrôles (migration 002)
 ```
 
 ## Suite prévue
