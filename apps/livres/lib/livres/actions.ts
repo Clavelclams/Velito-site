@@ -25,7 +25,9 @@ import {
   estEtat,
   estTypeSignalement,
   etatApresSignalement,
+  nettoyerLieu,
   nettoyerMessage,
+  propositionAcceptee,
   signalementAccepte,
   slugifier,
   type EtatBoite,
@@ -320,4 +322,64 @@ export async function retirerPhotoAction(formData: FormData) {
     versPage(page, e);
   }
   redirect(`${page}?photo=0`);
+}
+
+// ---------------------------------------------------------------------------
+// 4. Proposer un emplacement (lot V1.2, 10/12/2026)
+// ---------------------------------------------------------------------------
+// Publique et sans compte, comme signalerAction : champ piège, lieu nettoyé,
+// au plus 30 propositions par ville et par heure. Rien sur la personne.
+// Une proposition n'est jamais publique : seuls les bénévoles la voient.
+
+export async function proposerEmplacementAction(formData: FormData) {
+  const page = "/proposer";
+  try {
+    if (String(formData.get("site_web") ?? "").trim() !== "") redirect(`${page}?merci=1`);
+    const lieu = nettoyerLieu(formData.get("lieu") as string | null);
+    if (!lieu) throw new Error("Décris le lieu en 3 à 200 caractères (rue, parc, devant quel bâtiment).");
+    const message = nettoyerMessage(formData.get("message") as string | null);
+
+    const db = getServiceClient();
+    const { data: ville } = await db
+      .schema("livres").from("villes").select("id").eq("slug", VILLE_PAR_DEFAUT).eq("active", true).maybeSingle();
+    if (!ville) throw new Error("Service indisponible, réessaie plus tard.");
+
+    const uneHeure = new Date(Date.now() - 3_600_000).toISOString();
+    const { count } = await db
+      .schema("livres").from("propositions")
+      .select("id", { count: "exact", head: true })
+      .eq("ville_id", ville.id).gte("created_at", uneHeure);
+    if (!propositionAcceptee(count ?? 0)) redirect(`${page}?merci=1`);
+
+    const { error } = await db
+      .schema("livres").from("propositions")
+      .insert({ ville_id: ville.id, lieu, message });
+    if (error) {
+      console.error("[livres] proposition", error.code, error.message);
+      throw new Error("La proposition n'a pas pu être enregistrée. Réessaie dans un instant.");
+    }
+    revalidatePath("/admin");
+  } catch (e) {
+    versPage(page, e);
+  }
+  redirect(`${page}?merci=1`);
+}
+
+export async function traiterPropositionAction(formData: FormData) {
+  try {
+    const { userId } = await requireAdmin();
+    const id = String(formData.get("id") ?? "");
+    if (!UUID.test(id)) throw new Error("Proposition introuvable.");
+    const decision = String(formData.get("decision") ?? "");
+    if (decision !== "acceptee" && decision !== "refusee") throw new Error("Décision inconnue.");
+    const { error } = await getServiceClient()
+      .schema("livres").from("propositions")
+      .update({ decision, traitee_le: new Date().toISOString(), traitee_par: userId })
+      .eq("id", id)
+      .is("decision", null); // déjà traitée par un autre bénévole : rien ne change
+    if (error) throw new Error("Impossible d'enregistrer la décision.");
+    revalidatePath("/admin");
+  } catch (e) {
+    versPage("/admin", e);
+  }
 }

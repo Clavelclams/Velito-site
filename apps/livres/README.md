@@ -60,6 +60,19 @@ le projet Ma Ville, qui lira ces données sans les posséder.
 - Migration `sql/002_livres_villes_photos.sql`, testée par
   `node sql/test_villes_photos.mjs` (19 contrôles).
 
+## Lot V1.2 (10/12/2026)
+
+- **État périmé** : sans nouvelle depuis 30 jours, le public voit « État
+  inconnu » (`etatAffiche` dans `regles.ts`, calculé à la lecture, rien de
+  réécrit en base ; « abîmée » reste affiché). L'admin signale « sans
+  nouvelles depuis 30 jours ».
+- **Proposer un emplacement** (`/proposer`) : sans compte, champ piège,
+  30 propositions par heure au plus, jamais publiques. Les bénévoles les
+  retiennent ou les écartent dans `/admin`. Migration
+  `sql/003_livres_propositions.sql`, testée par `node sql/test_propositions.mjs`
+  (12 contrôles).
+- **Page « Bientôt »** (`/bientot`) : la suite, dans l'ordre, sans date promise.
+
 ## Mise en route (une fois)
 
 1. Supabase : exécuter `sql/001_livres_schema.sql`, puis ajouter `livres`
@@ -76,9 +89,10 @@ le projet Ma Ville, qui lira ces données sans les posséder.
 ```bash
 npm install                                    # à la racine du monorepo
 npm run dev --workspace apps/livres            # http://localhost:3008
-npm test --workspace apps/livres               # règles (27) + photos (15)
+npm test --workspace apps/livres               # règles (39) + photos (15)
 node apps/livres/sql/test_livres.mjs           # 14 contrôles sur un vrai Postgres
 node apps/livres/sql/test_villes_photos.mjs    # 19 contrôles (migration 002)
+node apps/livres/sql/test_propositions.mjs     # 12 contrôles (migration 003)
 ```
 
 ## Suite prévue

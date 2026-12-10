@@ -4,6 +4,10 @@
  */
 import {
   dansZone,
+  etatAffiche,
+  nettoyerLieu,
+  propositionAcceptee,
+  PROPOSITIONS_MAX_PAR_HEURE,
   depuis,
   distanceMetres,
   estTypeSignalement,
@@ -68,6 +72,23 @@ ok("Amiens hors de la zone de Lille", !dansZone(49.89, 2.30, LILLE));
 ok("bord de zone accepté", dansZone(49.7, 2.0, AMIENS));
 ok("coordonnée non numérique refusée", !dansZone(Number.NaN, 2.3, AMIENS));
 ok("limite par heure", signalementAccepte(SIGNALEMENTS_MAX_PAR_HEURE - 1) && !signalementAccepte(SIGNALEMENTS_MAX_PAR_HEURE));
+
+// [10/12/2026] État périmé à 30 jours (lot V1.2).
+const ref = new Date("2026-12-10T12:00:00Z");
+ok("état récent gardé", etatAffiche("bon", "2026-12-01T12:00:00Z", ref) === "bon");
+ok("29 jours : encore gardé", etatAffiche("a_remplir", "2026-11-11T13:00:00Z", ref) === "a_remplir");
+ok("31 jours : inconnu", etatAffiche("bon", "2026-11-09T12:00:00Z", ref) === "inconnu");
+ok("abîmée reste abîmée même ancienne", etatAffiche("abimee", "2026-01-01T00:00:00Z", ref) === "abimee");
+ok("jamais mise à jour : inconnu", etatAffiche("bon", null, ref) === "inconnu");
+ok("date illisible : inconnu", etatAffiche("bon", "pas une date", ref) === "inconnu");
+
+// [10/12/2026] Propositions d'emplacement.
+ok("lieu normal gardé", nettoyerLieu("  Devant la médiathèque  ") === "Devant la médiathèque");
+ok("lieu sur plusieurs lignes ramené à une", nettoyerLieu("Parc\nSaint-Pierre") === "Parc Saint-Pierre");
+ok("lieu trop court refusé", nettoyerLieu("ab") === null);
+ok("lieu trop long refusé", nettoyerLieu("x".repeat(201)) === null);
+ok("lieu vide refusé", nettoyerLieu(null) === null);
+ok("limite de propositions par heure", propositionAcceptee(PROPOSITIONS_MAX_PAR_HEURE - 1) && !propositionAcceptee(PROPOSITIONS_MAX_PAR_HEURE));
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 if (fail > 0) process.exit(1);

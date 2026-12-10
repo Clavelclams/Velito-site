@@ -36,6 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <div className="flex gap-4 text-sm">
               <Link href="/" className="hover:underline">Carte</Link>
+              {/* [10/12/2026] Lot V1.2 */}
+              <Link href="/proposer" className="hover:underline">Proposer</Link>
+              <Link href="/bientot" className="hover:underline">Bientôt</Link>
               <Link href="/a-propos" className="hover:underline">À propos</Link>
             </div>
           </nav>

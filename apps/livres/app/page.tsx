@@ -31,7 +31,7 @@ export default async function Accueil() {
         ) : boites.length === 0 ? (
           <p className="rounded-lg border border-livre-trait bg-livre-carte p-4">
             Les boîtes sont en cours de recensement. Tu en connais une ?{" "}
-            <Link href="/a-propos#contact" className="text-livre-vert underline">Dis-le-nous</Link>.
+            <Link href="/proposer" className="text-livre-vert underline">Dis-le-nous</Link>.
           </p>
         ) : (
           <CarteEtListe boites={boites} centre={centre} zoom={ville?.zoom ?? 13} />

@@ -28,6 +28,23 @@ export const LIBELLE_SIGNALEMENT: Record<TypeSignalement, string> = {
   abimee: "Elle est abîmée",
 };
 
+/**
+ * [10/12/2026] Lot V1.2 : état PÉRIMÉ. Sans aucune nouvelle depuis 30 jours,
+ * l'état enregistré n'est plus fiable : on affiche « État inconnu ».
+ * Calculé à la LECTURE (aucune tâche planifiée, rien à réécrire en base) :
+ * l'état enregistré reste intact et revient dès le prochain signalement.
+ * Exception : « abîmée » reste affiché, une porte cassée ne se répare pas
+ * toute seule avec le temps.
+ */
+export const JOURS_AVANT_PEREMPTION = 30;
+export function etatAffiche(etat: EtatBoite, etatMajLe: string | null, maintenant: Date): EtatBoite {
+  if (etat === "abimee") return "abimee";
+  if (!etatMajLe) return "inconnu";
+  const t = new Date(etatMajLe).getTime();
+  if (!Number.isFinite(t)) return "inconnu";
+  return maintenant.getTime() - t > JOURS_AVANT_PEREMPTION * 86_400_000 ? "inconnu" : etat;
+}
+
 export function estTypeSignalement(v: unknown): v is TypeSignalement {
   return typeof v === "string" && (TYPES_SIGNALEMENT as string[]).includes(v);
 }
@@ -129,4 +146,28 @@ export function dansZone(lat: number, lng: number, z: ZoneVille): boolean {
 export const SIGNALEMENTS_MAX_PAR_HEURE = 20;
 export function signalementAccepte(nbDerniereHeure: number): boolean {
   return nbDerniereHeure < SIGNALEMENTS_MAX_PAR_HEURE;
+}
+
+// ---------------------------------------------------------------------------
+// [10/12/2026] Lot V1.2 : proposer un emplacement
+// ---------------------------------------------------------------------------
+
+/** Lieu proposé : 3 à 200 caractères, sans caractères de contrôle ni retour
+ *  à la ligne (c'est une ligne). Invalide → null. Mêmes bornes qu'en base. */
+export const LIEU_MAX = 200;
+export function nettoyerLieu(saisie: string | null | undefined): string | null {
+  const t = (saisie ?? "")
+    // eslint-disable-next-line no-control-regex -- caractères de contrôle VOULUS : on les retire
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t.length >= 3 && t.length <= LIEU_MAX ? t : null;
+}
+
+/** Au plus N propositions par ville et par heure, sans rien savoir de la
+ *  personne (même logique que les signalements). Au-delà : on remercie sans
+ *  enregistrer. */
+export const PROPOSITIONS_MAX_PAR_HEURE = 30;
+export function propositionAcceptee(nbDerniereHeure: number): boolean {
+  return nbDerniereHeure < PROPOSITIONS_MAX_PAR_HEURE;
 }

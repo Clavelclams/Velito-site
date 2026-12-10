@@ -11,6 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adressePhoto, lireBoite } from "@/lib/livres/donnees";
 import { signalerAction } from "@/lib/livres/actions";
+import ChampPiege from "@/components/ChampPiege";
 import { depuis, LIBELLE_ETAT, LIBELLE_SIGNALEMENT, MESSAGE_MAX, type TypeSignalement } from "@/lib/livres/regles";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,8 @@ export default async function FicheBoite({
 
       <p className={`mt-4 inline-block rounded-lg px-3 py-2 font-semibold ${STYLE_ETAT[b.etat]}`}>
         {LIBELLE_ETAT[b.etat]}
-        <span className="font-normal"> · mis à jour {depuis(b.etat_maj_le, new Date())}</span>
+        {/* [10/12/2026] « Dernière nouvelle » : l'état devient inconnu après 30 jours sans signalement. */}
+        <span className="font-normal"> · dernière nouvelle {depuis(b.etat_maj_le, new Date())}</span>
       </p>
 
       {photo && (
@@ -139,20 +141,6 @@ export default async function FicheBoite({
           </button>
         </form>
       </section>
-    </div>
-  );
-}
-
-/**
- * Champ piège invisible pour un humain (sorti de l'écran, hors tabulation,
- * caché aux lecteurs d'écran). Un robot qui remplit tout se dénonce.
- */
-function ChampPiege() {
-  return (
-    <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
-      <label>
-        Site web <input type="text" name="site_web" tabIndex={-1} autoComplete="off" defaultValue="" />
-      </label>
     </div>
   );
 }

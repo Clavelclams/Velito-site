@@ -148,6 +148,15 @@ Chaque lot : une fonctionnalité, ses tests, une fiche dans le site de cours.
 2. **Nom de marque** pour la vente à d'autres villes : plus tard.
 3. **Identité visuelle VENA** propre à l'appli (éviter le rendu générique).
 
+## 9 bis. Place dans Ma Ville (ajout du 10/12/2026)
+
+Livres est le **module 1 de Ma Ville** (projet VENA « app locale participative »,
+fiche Notion). Le module 2 envisagé est l'appli des parcs d'Amiens Métropole
+(prospect parc du Colvert). Conséquence pour ce code : garder séparés ce qui est
+propre aux livres (signalements, dépôts) et ce qui est commun à tout lieu
+(carte, fiche, QR code, photo, ville), sans généraliser avant d'avoir le besoin
+réel des parcs.
+
 ## 10. Risques
 
 | Risque | Parade |
