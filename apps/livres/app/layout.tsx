@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Site conçu en bénévolat par{" "}
               <a href="https://velito.fr" className="underline">VENA</a>, avec{" "}
-              <a href="https://vea.velito.fr" className="underline">Velito Esport Amiens</a>. Code ouvert.
+              <a href="https://vea.velito.fr" className="underline">Velito Esport Amiens</a>.
             </p>
             <p className="flex gap-3">
               <Link href="/mentions-legales" className="underline">Mentions légales</Link>

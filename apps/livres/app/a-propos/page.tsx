@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: "Le réseau des boîtes à livres d'Amiens : comment ça marche, la charte de bon usage, qui s'en occupe.",
 };
 
+// [10/12/2026] « son code est ouvert » retiré : la publication du code n'est
+// pas encore décidée avec la Ville (CADRAGE.md §9). À remettre si elle l'est.
 export default function APropos() {
   return (
     <article className="mx-auto max-w-2xl space-y-6 px-4 py-8 leading-relaxed">
@@ -21,7 +23,7 @@ export default function APropos() {
         <p className="mt-2">
           Ce site recense les boîtes d&apos;Amiens, montre leur état et permet à
           chacun de prévenir quand une boîte est vide ou abîmée. Il est gratuit,
-          sans compte, sans publicité, et son code est ouvert.
+          sans compte et sans publicité.
         </p>
       </section>
 
