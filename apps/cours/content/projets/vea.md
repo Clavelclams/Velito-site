@@ -2,7 +2,7 @@
 titre: "VEA — Velito Esport Amiens"
 avancement: 75
 statut: "en prod"
-maj: 2026-09-04
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -25,6 +25,8 @@ Le schéma vit dans le namespace `vea.` avec une quinzaine de fichiers SQL versi
 - **Scripts SQL idempotents** (`create or replace`, `drop … if exists`) : rejouables sans risque, ce qui compte quand on les exécute à la main.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08.** Le 17/11 : plus aucun nom complet de la membre jeune (mineure) sur le site public, et bouton « Créer mon profil Arena » sur le tableau de bord (pseudo et année pré-remplis, jamais le prénom). Le système d'XP de VEA (`log_xp`, barème serveur, niveau par saison) servira de modèle au niveau Velito commun.
 
 Le back-office est utilisé réellement par l'association : compta, documents, rapports, événements, heures de bénévolat, préinscriptions. La partie publique est en ligne.
 

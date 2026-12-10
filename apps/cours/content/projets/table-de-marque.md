@@ -2,7 +2,7 @@
 titre: "Table de marque UNSS (maquette VENA)"
 avancement: 30
 statut: "en cours"
-maj: 2026-10-10
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -38,6 +38,8 @@ Le code source est dans `Documents/maquette/emarque-unss/` (pas de dépôt git).
 - **2026-10-10 : Service worker « cache d'abord »** (`sw.js`) : au gymnase il n'y a souvent pas de réseau. Contrepartie : il faut augmenter `VERSION_CACHE` à chaque modification, sinon les tablettes gardent l'ancienne version.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08.** Rien de nouveau depuis le 10/10 : les fichiers n'ont pas bougé, le rendez-vous UNSS reste à fixer. Le code n'est toujours sous aucun git : c'est la première chose à faire avant d'y retoucher.
 
 Ce qui marche dans la maquette : émargement et certification, feuille de match pour les quatre sports, annulation et correction, chrono qui survit au rechargement, clôture avec signatures, verrouillage, PDF et export JSON, fonctionnement hors ligne une fois la page chargée une première fois en https.
 

@@ -1,8 +1,8 @@
 ---
 titre: "Prop Hunt Gymnases"
-avancement: 0
-statut: "a venir"
-maj: 2026-08-11
+avancement: 20
+statut: "en cours"
+maj: 2026-12-08
 ---
 
 > **Jeu Roblox n°1 — projet loisir.** Prérequis : le parcours 🎮 Roblox & Luau.
@@ -11,6 +11,8 @@ maj: 2026-08-11
 
 **Projet loisir. Aucune deadline. Aucune obligation.**
 La seule règle : chaque phase doit être **jouable** avant de passer à la suivante.
+
+> **Au 2026-12-08** : un code de départ est écrit dans `Documents/roblox/prop-hunt` (configuration, équipes, transformation en objet, capture par rayon, boucle de jeu, HUD, caméra), avec des ModuleScripts au lieu de `_G`. **Il n'a jamais été lancé dans Roblox Studio** : aucune phase n'est donc « jouable » au sens de la règle ci-dessus. Prochaine étape : l'ouvrir dans Studio et valider la phase 1.
 
 ---
 

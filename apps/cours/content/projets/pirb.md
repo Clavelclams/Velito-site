@@ -1,8 +1,8 @@
 ---
 titre: "Pirb : l'app joueuse Venaball"
-avancement: 87
-statut: "en cours"
-maj: 2026-10-10
+avancement: 92
+statut: "en prod"
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -52,6 +52,11 @@ Depuis le 9 septembre 2026, l'identité store est **Venaball** (`fr.venaball.app
 - **2026-10-06, Carte des actions et icônes de badges** (`app/(tabs)/stats.tsx`, `src/components/badgeIcons.ts`, commits `8eb70ff` et `679b569`) : sur l'onglet Stats, une puce par famille (tirs, rebonds, pertes, interceptions, passes, contres, fautes), chargée à la demande. C'est une exception à la règle « pas de nouvelle fonctionnalité avant le store », décidée par moi et notée comme telle dans le journal de `mabb-site`.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08 : l'app est publiée.** Validée par Apple le 06/11, en production sur Google Play le 10/11 (sources : `instruction/60_PROMPT_PLAYGROUND_2026-11-13.md` et la roadmap 51 du dossier). Version 1.1.0 (iOS build 4, Android build 7) en production Play à 100 % le 11/11 et soumise à Apple ; sa validation iOS n'est pas confirmée dans les documents. Ce qui suit, daté du 10/10, est donc dépassé sur la publication, mais pas sur la qualité.
+- **Fait depuis le 07/11** : vraie app iPad, carte des clubs, notifications Android (Firebase), rechargement au retour sur chaque écran, plus aucun message technique, retour sûr depuis une notification, « Mes entraînements », prévenir d'une absence, mes postes du week-end, pages d'avant connexion, « Mon match », formulaire d'autorisation photo.
+- **Attention** : une grande partie de ces écrans s'appuie sur du code serveur noté « codé, pas déployé » dans `mabb-site` (§10.2, étapes 29 à 59). Le bandeau « mise à jour disponible » est codé mais jamais vu sur un téléphone.
+- **Restent ouverts** : statut de commerçant chez Google (avant février 2027), fiche Play en français et captures sans TestFlight, vérification de l'e-mail à l'inscription, thème clair, détection fiable du panier au Playground.
 
 **Au 2026-10-10 : l'app n'est publiée sur aucun store.** Sources : `git log` du dossier depuis le 25/07, `mabb-site/instruction/00_ECOSYSTEME.md` (§3.5 au 21/09, §9.1 bloc B au 01/10, journal « Store B » du 05/10), `instruction/19_CHECKLIST_STORES_2026-09-09.md` et `20_BASCULE_VENABALL_2026-09-09.md`.
 

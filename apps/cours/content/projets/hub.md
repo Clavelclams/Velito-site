@@ -2,7 +2,7 @@
 titre: "Hub Velito"
 avancement: 80
 statut: "en prod"
-maj: 2026-11-18
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -31,6 +31,8 @@ Les endpoints OAuth suivent les RFC : `/oauth/authorize` (RFC 6749 §4.1.1), `/o
 - **2026-11-13 — Code d'autorisation et refresh consommés de façon atomique** (`src/app/oauth/token/route.ts`, `src/lib/oauth/tokens.ts`) : la vérification « pas encore utilisé » et l'écriture étaient séparées, deux requêtes simultanées obtenaient chacune des jetons. La condition est maintenant dans l'`UPDATE` (`.is("consumed_at", null)`). Voir la fiche « Un code qui ne sert qu'une fois ».
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08.** La redirection ouverte après connexion est corrigée depuis le 07/11 (`src/lib/return-to.ts`). Le suivi des projets a été remis à niveau le 08/12 (`sql/projets-maj-2026-12-08.sql`) : 37 étapes cochées avec preuve, 32 ajoutées, le site Prévention ajouté. Nouvelle idée notée, pas commencée : un niveau Velito commun à toutes les applis (`GAMIFICATION_VELITO.md`), à concevoir avec la V3 de Livres. Toujours pas de limitation de débit sur `/oauth/authorize` et `/oauth/token`.
 
 Le serveur OAuth est fonctionnel de bout en bout : autorisation, échange de code, rafraîchissement avec rotation, userinfo, écran de consentement pour les clients tiers, découverte OIDC, JWKS. Le SSO par cookie fonctionne sur les sept sous-domaines. La galaxie 3D et la recherche globale sont en place.
 

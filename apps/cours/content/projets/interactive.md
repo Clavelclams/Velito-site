@@ -1,8 +1,8 @@
 ---
 titre: "Velito Interactive"
-avancement: 70
+avancement: 72
 statut: "en cours"
-maj: 2026-11-18
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -29,6 +29,8 @@ La synchronisation temps réel utilise **les deux mécanismes** de Supabase Real
 - **2026-11-13 — L'animateur lit rôles et votes par des fonctions réservées à l'hôte** (`lg_hote_roles`, `lg_hote_votes`, `host_user_id = auth.uid()`), puis les mêmes restrictions de colonnes pour les comptes connectés.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08.** Le fond de carte de Pin'Point affichait « API KEY REQUIRED » en production : le code lisait la clé CARTO depuis le 11/11, mais la variable n'existait pas sur Vercel. Clé demandée au nom de VENA, limitée au domaine `interactive.velito.fr`, ajoutée en type Config (elle part dans le navigateur, c'est voulu). Le Loup-Garou lit les rôles par des fonctions réservées à l'hôte depuis le 13/11.
 
 Plusieurs jeux sont jouables de bout en bout et ont tourné en conditions réelles. La mécanique de session, le rejoint-par-code, le scoring et l'affichage host sont stables.
 

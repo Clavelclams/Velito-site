@@ -1,8 +1,8 @@
 ---
 titre: "Venaball Club : l'app du staff"
-avancement: 70
-statut: "en cours"
-maj: 2026-10-10
+avancement: 85
+statut: "en prod"
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -38,6 +38,11 @@ Règle de base, écrite dans `instruction/00_DIRECTIVES.md` et dans le `CLAUDE.m
 - **2026-10-06, Refonte, Stats Live façon Easy Stats et rôles avant le store** (commit `63c28de`, 6 814 lignes ajoutées en un seul commit) : c'est une entorse à la règle « zéro nouvelle fonctionnalité » du cadrage, décidée par moi le 05/10 (journal de `mabb-site` : « rôles avant soumission store »). Écart assumé à la spec 07 : un nouveau numéro adverse se crée en ligne seulement, il ne passe pas par la boîte d'envoi.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08 : l'app est publiée.** Validée par Apple le 06/11, en production sur Google Play le 10/11 avec une fiche publique. Version 1.1.0 (iOS build 5, Android build 6) le 11/11, soumise à Apple sans validation confirmée. Le constat du 10/10 ci-dessous est dépassé sur la publication.
+- **Fait depuis le 07/11** : version 1.1 (web intégré, fiches match et joueuse, membres), vraie app iPad (orientation et colonne), espace coach blocs A et B, rechargement au retour, file hors ligne avec plafond de tentatives, écran « aucun club », Stats Live rechargé au retour sur l'onglet, accueil coach robuste, notifications Android.
+- **Codé, à éprouver** : recherche, bilans du staff, séances annulées, postes libres du week-end, dépôt du ZIP e-Marque, vue Organisation et déplacements, événements et retours de match, autorisations photo. Côté serveur, ces lots sont notés « pas déployé » (§10.2).
+- **Restent ouverts** : statut de commerçant chez Google, saisie de match pensée pour iPad et captures iPad, espace coach blocs C et D, appel natif (« Équipes présentes », enfant sans fiche), bandeau de mise à jour à publier, demandes serveur D1, D5 et D6.
 
 Sources : `git log` complet du dossier (12 commits, du 13/08 au 06/10), `instruction/`, et `mabb-site/instruction/00_ECOSYSTEME.md` (§4 au 21/09, §9.1 au 01/10, journal jusqu'au 06/10).
 

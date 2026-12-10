@@ -1,8 +1,8 @@
 ---
 titre: "Velito Cours"
-avancement: 80
-statut: "en cours"
-maj: 2026-07-24
+avancement: 88
+statut: "en prod"
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -54,6 +54,8 @@ chaque application). Couche A codée et vérifiée ; pas encore déployée.
   `/login` ; la déconnexion réutilise la server action existante.
 
 ## État d'avancement honnête
+
+**Mise à jour du 2026-12-08.** Le site est en ligne sur `cours.velito.fr`. Le manque de contenu de juillet est largement comblé : fiches sur Arena, Interactive, Hub, VENA, Venaball et Livres, chacune avec son quiz (réponses mélangées). Le 18/11, un build cassé a été réparé : un composant serveur appelait une fonction exportée d'un module client (`lireJeu` déplacé dans `lib/jeux.ts`). Ce qui suit, daté de juillet, est dépassé sur le déploiement et le contenu.
 
 - **Fait et vérifié** (types + build verts, rendu testé) : auth complète,
   dashboard avec recherche/filtres/état vide, header commun avec

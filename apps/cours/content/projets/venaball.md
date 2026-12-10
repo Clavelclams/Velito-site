@@ -2,7 +2,7 @@
 titre: "Venaball"
 avancement: 75
 statut: "en cours"
-maj: 2026-11-18
+maj: 2026-12-08
 ---
 
 ## C'est quoi
@@ -80,6 +80,13 @@ D'après `instruction/31_ETAT_REEL_2026-07-13.md` (document maître) et `24_ETAT
 - **Les documents ENT qui sont des images restent lisibles par URL directe** : `src/Service/DocumentUploader.php` les écrit dans `public/uploads/ent/{clubId}/` avec un nom `uniqid` (dérivé de l'horloge, donc devinable), et `public/uploads/.htaccess` n'a fermé que `tresorerie` et `reunions`. Le lien signé protège la porte de l'API, pas cette fenêtre-là.
 - **Deux écarts de droits assumés entre l'app et le web** (documents « Parents et staff », documents rattachés à une joueuse) : l'app est plus stricte, le web n'est pas encore aligné.
 - Un badge n'est jamais retiré : si une stat erronée est corrigée, le badge gagné à tort reste.
+
+**Mise à jour du 2026-12-08 (relevé des commits et du §10.2, pas un audit du code).**
+- **Les deux apps sont sur les stores** depuis le 10/11 (Apple le 06/11).
+- **Décision du 07/11** : MABB et Venaball restent deux bases cette saison, avec recopie (`scripts/synchro.ps1`). La bascule (doc 46) est reportée.
+- **Le vrai risque du moment** : les étapes 29 à 59 du §10.2 (annonces, déplacements, OTM, Mon match, événements, autorisations photo) sont **codées et poussées, mais notées « pas déployé, PHP non vérifié »**. Avant tout nouveau lot : déployer, vérifier, puis cocher.
+- **Fait et vérifié** : messages d'erreur humains de l'API, refus des clubs en double, console super-admin (archiver, rattacher, comptes sans club), archivage automatique des clubs non validés, route de la carte des clubs, 13 tâches planifiées actives sur VELITO (sauvegarde à 3 h 21).
+- **Toujours ouvert** : `login_throttling` commenté, pas de `UserChecker`, Google Fonts chargé par le CDN, purge RGPD, mails bloqués chez Brevo, crons et sauvegarde côté MABB jamais vérifiés.
 
 **Mise à jour du 2026-11-18 (session du 13 au 18/11, pas un audit complet).** Ce bloc ne couvre que ce qui a été touché ces jours-ci ; les constats des 04/10 et 10/10 ci-dessus n'ont pas été revérifiés, y compris l'état de la migration MABB.
 - **Les premiers tests depuis juillet existent** : 18 tests unitaires sur les règles des annonces. Toujours aucune CI, aucun test sur l'OCR, sur le rapprochement des noms ni sur les routes des annonces.
