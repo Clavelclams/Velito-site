@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · VENA",
   },
   description:
-    "Agence numérique basée à Amiens. Développement web, production vidéo, location de matériel, formation. Une expertise locale pour les structures et entreprises des Hauts-de-France.",
+    "Création de sites web et d'applications, vidéo, location de matériel et formation à Amiens. Je travaille avec les associations, collectivités et entreprises des Hauts-de-France.",
   applicationName: "VENA · Velito Expertise Numérique Amiens",
   authors: [{ name: "Velito Expertise Numérique Amiens" }],
   keywords: [
@@ -39,14 +39,15 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: SITE_URL,
     siteName: "VENA",
-    title: "VENA · Velito Expertise Numérique Amiens",
+    // [28/12/2026] Aperçu de partage aligné sur le titre SEO.
+    title: "Création de site web et vidéo à Amiens · VENA",
     description:
-      "Agence numérique amiénoise. Sites web, vidéo, location matériel, formation.",
+      "Sites web, applications, vidéo, location de matériel et formation, à Amiens.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "VENA · Velito Expertise Numérique Amiens",
-    description: "Agence numérique amiénoise.",
+    title: "Création de site web et vidéo à Amiens · VENA",
+    description: "Sites web, applications, vidéo et formation, à Amiens.",
   },
   // [11/11/2026] Canonical retiré du layout : hérité par toutes les pages, il
   // disait à Google que /contact ou /realisations étaient des copies de

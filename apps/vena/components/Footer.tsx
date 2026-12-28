@@ -50,9 +50,10 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-sm leading-relaxed opacity-90 max-w-md">
-              Agence numérique amiénoise. Sites web, production vidéo, location
-              de matériel, formation. Une expertise locale pour les structures
-              et entreprises des Hauts-de-France.
+              {/* [28/12/2026] Texte de plaquette remplacé, passage au « je ». */}
+              Sites web, applications, vidéo, location de matériel et
+              formation. Je travaille à Amiens, avec les structures et les
+              entreprises des Hauts-de-France.
             </p>
           </div>
 

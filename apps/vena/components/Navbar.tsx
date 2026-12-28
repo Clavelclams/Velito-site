@@ -78,8 +78,9 @@ export default function Navbar() {
           >
             ← Hub Velito
           </a>
+          {/* [28/12/2026] Libellé qui dit ce qui se passe (relecture anti-site-IA). */}
           <Link href="/contact" className="btn-vena-primary text-xs">
-            Démarrer un projet
+            Me contacter
           </Link>
         </nav>
 
@@ -134,7 +135,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="btn-vena-primary text-xs mt-2 w-full"
             >
-              Démarrer un projet
+              Me contacter
             </Link>
           </div>
         </nav>
