@@ -25,6 +25,7 @@ import {
   estEtat,
   estTypeSignalement,
   etatApresSignalement,
+  MESSAGES_PUBLICS,
   nettoyerLieu,
   nettoyerMessage,
   propositionAcceptee,
@@ -41,7 +42,7 @@ function estRedirection(e: unknown): boolean {
 }
 function versPage(chemin: string, e: unknown): never {
   if (estRedirection(e)) throw e;
-  const message = e instanceof Error ? e.message : "Erreur inattendue, réessaie.";
+  const message = e instanceof Error ? e.message : MESSAGES_PUBLICS.generique;
   const sep = chemin.includes("?") ? "&" : "?";
   redirect(`${chemin}${sep}erreur=${encodeURIComponent(message)}`);
 }
@@ -59,7 +60,7 @@ export async function signalerAction(formData: FormData) {
     if (String(formData.get("site_web") ?? "").trim() !== "") redirect(`${page}?merci=1`);
 
     const type = formData.get("type");
-    if (!estTypeSignalement(type)) throw new Error("Choix inconnu.");
+    if (!estTypeSignalement(type)) throw new Error(MESSAGES_PUBLICS.choixInconnu);
     const message = nettoyerMessage(formData.get("message") as string | null);
 
     const db = getServiceClient();
@@ -68,7 +69,7 @@ export async function signalerAction(formData: FormData) {
       .select("id, etat, depots_total")
       .eq("slug", slug).eq("active", true)
       .maybeSingle();
-    if (!boite) throw new Error("Boîte introuvable.");
+    if (!boite) throw new Error(MESSAGES_PUBLICS.boiteIntrouvable);
 
     // Limite d'abus par boîte, sans rien savoir de la personne.
     const uneHeure = new Date(Date.now() - 3_600_000).toISOString();
@@ -83,7 +84,7 @@ export async function signalerAction(formData: FormData) {
       .insert({ boite_id: boite.id, type, message });
     if (errSig) {
       console.error("[livres] signalement", errSig.code, errSig.message);
-      throw new Error("Le signalement n'a pas pu être enregistré. Réessaie dans un instant.");
+      throw new Error(MESSAGES_PUBLICS.signalementEchoue);
     }
 
     const nouvelEtat = etatApresSignalement(boite.etat as EtatBoite, type);
@@ -336,13 +337,13 @@ export async function proposerEmplacementAction(formData: FormData) {
   try {
     if (String(formData.get("site_web") ?? "").trim() !== "") redirect(`${page}?merci=1`);
     const lieu = nettoyerLieu(formData.get("lieu") as string | null);
-    if (!lieu) throw new Error("Décris le lieu en 3 à 200 caractères (rue, parc, devant quel bâtiment).");
+    if (!lieu) throw new Error(MESSAGES_PUBLICS.lieuInvalide);
     const message = nettoyerMessage(formData.get("message") as string | null);
 
     const db = getServiceClient();
     const { data: ville } = await db
       .schema("livres").from("villes").select("id").eq("slug", VILLE_PAR_DEFAUT).eq("active", true).maybeSingle();
-    if (!ville) throw new Error("Service indisponible, réessaie plus tard.");
+    if (!ville) throw new Error(MESSAGES_PUBLICS.serviceIndisponible);
 
     const uneHeure = new Date(Date.now() - 3_600_000).toISOString();
     const { count } = await db
@@ -356,7 +357,7 @@ export async function proposerEmplacementAction(formData: FormData) {
       .insert({ ville_id: ville.id, lieu, message });
     if (error) {
       console.error("[livres] proposition", error.code, error.message);
-      throw new Error("La proposition n'a pas pu être enregistrée. Réessaie dans un instant.");
+      throw new Error(MESSAGES_PUBLICS.propositionEchouee);
     }
     revalidatePath("/admin");
   } catch (e) {

@@ -4,6 +4,8 @@
  */
 import {
   dansZone,
+  MESSAGES_PUBLICS,
+  messagePublic,
   etatAffiche,
   nettoyerLieu,
   propositionAcceptee,
@@ -89,6 +91,12 @@ ok("lieu trop court refusé", nettoyerLieu("ab") === null);
 ok("lieu trop long refusé", nettoyerLieu("x".repeat(201)) === null);
 ok("lieu vide refusé", nettoyerLieu(null) === null);
 ok("limite de propositions par heure", propositionAcceptee(PROPOSITIONS_MAX_PAR_HEURE - 1) && !propositionAcceptee(PROPOSITIONS_MAX_PAR_HEURE));
+
+// [28/12/2026] Audit des 15 attaques : messages d'erreur des pages publiques.
+ok("message connu affiché tel quel", messagePublic(MESSAGES_PUBLICS.lieuInvalide) === MESSAGES_PUBLICS.lieuInvalide);
+ok("texte fabriqué dans l'adresse remplacé", messagePublic("Appelle le 06 00 00 00 00 pour valider") === MESSAGES_PUBLICS.generique);
+ok("erreur technique remplacée", messagePublic("Config Supabase manquante : SUPABASE_SERVICE_ROLE_KEY non défini") === MESSAGES_PUBLICS.generique);
+ok("pas d'erreur, rien à afficher", messagePublic(undefined) === null && messagePublic("") === null);
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 if (fail > 0) process.exit(1);

@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
 import { adressePhoto, lireBoite } from "@/lib/livres/donnees";
 import { signalerAction } from "@/lib/livres/actions";
 import ChampPiege from "@/components/ChampPiege";
-import { depuis, LIBELLE_ETAT, LIBELLE_SIGNALEMENT, MESSAGE_MAX, type TypeSignalement } from "@/lib/livres/regles";
+import { depuis, LIBELLE_ETAT, LIBELLE_SIGNALEMENT, MESSAGE_MAX, messagePublic, type TypeSignalement } from "@/lib/livres/regles";
 
 export const dynamic = "force-dynamic";
 
@@ -92,9 +92,10 @@ export default async function FicheBoite({
           Merci ! C&apos;est noté, ça aide tout le quartier.
         </p>
       )}
-      {erreur && (
+      {/* [28/12/2026] Seuls les messages connus s'affichent (audit des 15 attaques). */}
+      {messagePublic(erreur) && (
         <p role="alert" className="mt-6 rounded-lg bg-livre-abimee-pale p-3 font-semibold text-livre-abimee">
-          {erreur}
+          {messagePublic(erreur)}
         </p>
       )}
 

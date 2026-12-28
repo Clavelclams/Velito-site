@@ -171,3 +171,30 @@ export const PROPOSITIONS_MAX_PAR_HEURE = 30;
 export function propositionAcceptee(nbDerniereHeure: number): boolean {
   return nbDerniereHeure < PROPOSITIONS_MAX_PAR_HEURE;
 }
+
+/**
+ * [28/12/2026] Audit des 15 attaques : messages d'erreur des pages publiques.
+ * Les actions renvoient l'erreur dans l'adresse (?erreur=...). Sans filtre,
+ * n'importe qui pouvait fabriquer un lien livres.velito.fr/proposer?erreur=
+ * « Appelle le 06... » et le faire afficher par le site, et une erreur
+ * technique imprévue (base, configuration) s'affichait telle quelle.
+ * Désormais une page publique n'affiche que ces textes connus ; tout le reste
+ * devient le message générique.
+ */
+export const MESSAGES_PUBLICS = {
+  generique: "Erreur inattendue, réessaie.",
+  choixInconnu: "Choix inconnu.",
+  boiteIntrouvable: "Boîte introuvable.",
+  signalementEchoue: "Le signalement n'a pas pu être enregistré. Réessaie dans un instant.",
+  lieuInvalide: "Décris le lieu en 3 à 200 caractères (rue, parc, devant quel bâtiment).",
+  serviceIndisponible: "Service indisponible, réessaie plus tard.",
+  propositionEchouee: "La proposition n'a pas pu être enregistrée. Réessaie dans un instant.",
+} as const;
+
+const TEXTES_PUBLICS: readonly string[] = Object.values(MESSAGES_PUBLICS);
+
+/** Texte à afficher pour ?erreur=... sur une page publique (null si rien). */
+export function messagePublic(erreur: string | null | undefined): string | null {
+  if (!erreur) return null;
+  return TEXTES_PUBLICS.includes(erreur) ? erreur : MESSAGES_PUBLICS.generique;
+}

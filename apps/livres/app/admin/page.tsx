@@ -1,9 +1,11 @@
 /**
  * Administration : toutes les boîtes (actives ou non), signalements en
  * attente, ajout d'une boîte (13/11/2026). Lecture par service_role : la
- * page est derrière le contrôle du layout, les actions le refont.
+ * page refait elle-même le contrôle des droits (28/12), les actions aussi.
  */
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAdmin } from "@/lib/livres/auth";
 import { getServiceClient } from "@/lib/supabase/service";
 import { ajouterBoiteAction, traiterPropositionAction } from "@/lib/livres/actions";
 import { depuis, etatAffiche, JOURS_AVANT_PEREMPTION, LIBELLE_ETAT, type EtatBoite } from "@/lib/livres/regles";
@@ -12,6 +14,12 @@ import { COLONNES_VILLE, VILLE_PAR_DEFAUT, type Ville } from "@/lib/livres/types
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ erreur?: string; ajoute?: string }> }) {
   const { erreur, ajoute } = await searchParams;
+  // [28/12/2026] Audit des 15 attaques : le contrôle du layout ne suffit pas.
+  // Next.js peut rendre une page sans re-rendre son layout (navigation côté
+  // client, ou requête fabriquée qui dit « j'ai déjà le layout »). Cette page
+  // lit avec service_role (signalements, propositions) : elle vérifie donc
+  // elle-même les droits, avant toute lecture.
+  if (!(await getAdmin())) notFound();
   const db = getServiceClient();
   const [{ data: boitesData }, { data: sigData }, { data: villeData }, { data: propData }] = await Promise.all([
     db.schema("livres").from("boites").select("id, slug, nom, quartier, etat, etat_maj_le, active").order("nom"),

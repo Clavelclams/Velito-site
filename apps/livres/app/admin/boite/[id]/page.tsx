@@ -9,6 +9,7 @@
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getServiceClient } from "@/lib/supabase/service";
+import { getAdmin } from "@/lib/livres/auth";
 import { envoyerPhotoAction, modifierBoiteAction, retirerPhotoAction, traiterSignalementAction } from "@/lib/livres/actions";
 import { adressePhoto } from "@/lib/livres/donnees";
 import { depuis, ETATS, LIBELLE_ETAT, LIBELLE_SIGNALEMENT } from "@/lib/livres/regles";
@@ -27,6 +28,12 @@ export default async function AdminBoite({
 }) {
   const { id } = await params;
   const { erreur, enregistre, photo } = await searchParams;
+  // [28/12/2026] Audit des 15 attaques : le contrôle du layout ne suffit pas.
+  // Next.js peut rendre une page sans re-rendre son layout (navigation côté
+  // client, ou requête fabriquée qui dit « j'ai déjà le layout »). Cette page
+  // lit avec service_role (signalements, propositions) : elle vérifie donc
+  // elle-même les droits, avant toute lecture.
+  if (!(await getAdmin())) notFound();
   const db = getServiceClient();
   const [{ data: bData }, { data: sData }] = await Promise.all([
     db.schema("livres").from("boites").select("*").eq("id", id).maybeSingle(),

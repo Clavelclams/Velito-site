@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { proposerEmplacementAction } from "@/lib/livres/actions";
-import { LIEU_MAX, MESSAGE_MAX } from "@/lib/livres/regles";
+import { LIEU_MAX, MESSAGE_MAX, messagePublic } from "@/lib/livres/regles";
 import ChampPiege from "@/components/ChampPiege";
 
 export const metadata: Metadata = {
@@ -40,8 +40,9 @@ export default async function Proposer({
         </div>
       ) : (
         <form action={proposerEmplacementAction} className="mt-6 grid gap-4 rounded-xl border border-livre-trait bg-livre-carte p-4">
-          {erreur && (
-            <p role="alert" className="rounded-lg bg-livre-abimee-pale p-3 font-semibold text-livre-abimee">{erreur}</p>
+          {/* [28/12/2026] Seuls les messages connus s'affichent (audit des 15 attaques). */}
+          {messagePublic(erreur) && (
+            <p role="alert" className="rounded-lg bg-livre-abimee-pale p-3 font-semibold text-livre-abimee">{messagePublic(erreur)}</p>
           )}
           <ChampPiege />
           <label className="grid gap-1">
