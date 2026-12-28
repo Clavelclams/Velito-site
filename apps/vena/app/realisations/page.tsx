@@ -10,7 +10,7 @@ import Link from "next/link";
 import { COLLABORATEURS, PROJETS } from "@/lib/realisations";
 
 export const metadata: Metadata = {
-  title: "Réalisations",
+  title: "Réalisations : sites et applis créés à Amiens",
   description:
     "Les projets construits par VENA (Venaball, Velito Interactive, sites de l'écosystème Velito) et les personnes avec qui on les a faits.",
   alternates: { canonical: "/realisations" },
@@ -22,11 +22,9 @@ export default function RealisationsPage() {
       {/* En-tête */}
       <section className="bg-vena-cream border-b border-vena-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-vena-text-dim mb-6">
-            Réalisations
-          </p>
+          {/* [28/12/2026] Surtitres retirés, passage au « je ». */}
           <h1 className="font-display text-4xl sm:text-6xl font-black text-vena-kaki leading-[0.95] tracking-tight mb-6 max-w-4xl">
-            Ce qu&apos;on a construit, et qui était là.
+            Ce que j&apos;ai construit, et qui était là.
           </h1>
           <p className="text-lg text-vena-text leading-relaxed max-w-2xl">
             Des projets en production, utilisés par de vraies personnes. Chacun
@@ -96,9 +94,6 @@ export default function RealisationsPage() {
       {/* Personnes */}
       <section className="bg-vena-kaki text-vena-cream">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <p className="text-[10px] uppercase tracking-[0.3em] opacity-70 mb-3">
-            Avec qui on a travaillé
-          </p>
           <h2 className="font-display text-3xl sm:text-5xl font-black leading-tight max-w-3xl mb-12">
             Rien de tout ça ne s&apos;est fait seul.
           </h2>
@@ -142,7 +137,7 @@ export default function RealisationsPage() {
             Le prochain, c&apos;est le tien ?
           </h2>
           <Link href="/contact" className="btn-vena-primary text-base px-10 py-4">
-            Parle-nous de ton projet
+            Parle-moi de ton projet
           </Link>
         </div>
       </section>

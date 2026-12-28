@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact / Devis",
+  title: "Demander un devis de site web ou de vidéo à Amiens",
   description:
     "Décris ton projet à VENA. Site web, vidéo, formation, location matériel : reçois une proposition adaptée sous 72h.",
 };
@@ -17,11 +17,9 @@ export default function ContactPage() {
     <div className="bg-vena-cream py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-vena-text-dim mb-6">
-            Contact
-          </p>
+          {/* [28/12/2026] Surtitre retiré, passage au « je ». */}
           <h1 className="font-display text-4xl sm:text-6xl font-black text-vena-kaki mb-4 leading-[0.95]">
-            Dis-nous{" "}
+            Dis-moi{" "}
             <span className="bg-vena-tilleul px-2 inline-block -my-1">
               ce que tu veux
             </span>{" "}
@@ -29,8 +27,8 @@ export default function ContactPage() {
           </h1>
           <p className="text-base sm:text-lg text-vena-text leading-relaxed max-w-xl">
             Pas besoin d&apos;un cahier des charges parfait. Trois lignes sur
-            ton projet suffisent pour qu&apos;on parte sur de bonnes bases. On
-            répond sous 72h, en vrai, pas avec un mail automatique.
+            ton projet suffisent pour partir sur de bonnes bases. Je te
+            réponds moi-même sous 72h.
           </p>
         </div>
 

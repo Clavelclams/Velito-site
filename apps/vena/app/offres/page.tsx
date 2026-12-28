@@ -19,7 +19,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Offres",
+  // [28/12/2026] Titre SEO : la recherche visée d'abord, la marque ensuite (template « · VENA »).
+  title: "Offres et prix : site web, vidéo, animations à Amiens",
   description:
     "Sites web sur devis, maintenance à 49 €/mois, soirées et animations numériques, tournois clés en main, captation vidéo et location de matériel à Amiens.",
   alternates: { canonical: "/offres" },
@@ -73,7 +74,8 @@ const OFFRES: Offre[] = [
       "Analyse du besoin avant tout chiffrage",
       "Application web ou mobile (iPhone, Android)",
       "Espace d'administration pour ton équipe",
-      "Exemple : Venaball, en production pour des clubs de basket",
+      // [28/12/2026] Un seul club en production à ce jour : pas de pluriel.
+      "Exemple : Venaball, en production dans un club de basket amiénois",
     ],
     service: "developpement_web",
     fond: "bg-vena-lavande",
@@ -126,13 +128,13 @@ export default function OffresPage() {
     <>
       <section className="bg-vena-cream border-b border-vena-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-vena-text-dim mb-6">Offres</p>
+          {/* [28/12/2026] Surtitre et numéros 01-06 retirés, passage au « je ». */}
           <h1 className="font-display text-4xl sm:text-6xl font-black text-vena-kaki leading-[0.95] tracking-tight mb-6 max-w-4xl">
-            Ce que tu peux nous confier.
+            Ce que tu peux me confier.
           </h1>
           <p className="text-lg text-vena-text leading-relaxed max-w-2xl">
             Des prix clairs quand c&apos;est possible, un devis gratuit sinon.
-            Tu décris ton besoin, on te répond sous 72h.
+            Tu me décris ton besoin, je te réponds sous 72h.
           </p>
         </div>
       </section>
@@ -141,10 +143,7 @@ export default function OffresPage() {
         {OFFRES.map((o) => (
           <article key={o.num} className={`${o.fond} border-t border-vena-border`}>
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              <div className="md:col-span-3">
-                <p className="font-display text-6xl sm:text-7xl font-black text-vena-kaki/30 leading-none">{o.num}</p>
-              </div>
-              <div className="md:col-span-6">
+              <div className="md:col-span-9">
                 <h2 className="font-display text-2xl sm:text-3xl font-black text-vena-kaki mb-2">{o.titre}</h2>
                 <p className="text-base text-vena-text mb-4">{o.pour}</p>
                 <ul className="space-y-1.5 text-sm text-vena-text">
@@ -172,9 +171,9 @@ export default function OffresPage() {
           <h2 className="font-display text-3xl sm:text-4xl font-black leading-tight mb-6">Comment ça se passe</h2>
           <ol className="space-y-4 text-base">
             <li><b>1.</b> Tu décris ton besoin dans le formulaire (2 minutes).</li>
-            <li><b>2.</b> On t&apos;appelle ou on se voit à Amiens pour préciser.</li>
-            <li><b>3.</b> Devis écrit et détaillé. Acompte de 30 % à la signature.</li>
-            <li><b>4.</b> On livre, on t&apos;explique, et on reste joignable.</li>
+            <li><b>2.</b> Je t&apos;appelle ou on se voit à Amiens pour préciser.</li>
+            <li><b>3.</b> Je t&apos;envoie un devis écrit et détaillé. Acompte de 30 % à la signature.</li>
+            <li><b>4.</b> Je livre, je t&apos;explique, et je reste joignable.</li>
           </ol>
           <p className="mt-8 text-sm opacity-80">
             Prix indicatifs ; le devis fait foi.

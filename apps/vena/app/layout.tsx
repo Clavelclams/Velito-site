@@ -15,7 +15,8 @@ const SITE_URL = "https://velito.fr";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "VENA · Velito Expertise Numérique Amiens · Agence digitale",
+    // [28/12/2026] SEO : la recherche visée d'abord, la marque ensuite.
+    default: "Création de site web et vidéo à Amiens · VENA",
     template: "%s · VENA",
   },
   description:
